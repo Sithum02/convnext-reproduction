@@ -1,0 +1,27 @@
+{
+  "smoke_test": false,
+  "classification": {
+    "model": "convnext_tiny_1k_224",
+    "num_images": 50000,
+    "top1_acc": 82.052,
+    "paper_top1_acc": 82.1,
+    "top1_diff_vs_paper": -0.048,
+    "top5_acc": 95.856
+  },
+  "detection": {
+    "model": "Cascade Mask R-CNN 3x, ConvNeXt-T (IN-1K)",
+    "num_images": 5000,
+    "APbox": 50.41,
+    "APbox50": 69.06,
+    "APbox75": 54.78,
+    "APmask": 43.65,
+    "APmask50": 66.49,
+    "APmask75": 47.28,
+    "APbox_paper": 50.4,
+    "APbox50_paper": 69.1,
+    "APbox75_paper": 54.8,
+    "APmask_paper": 43.7,
+    "APmask50_paper": 66.5,
+    "APmask75_paper": 47.3
+  }
+}

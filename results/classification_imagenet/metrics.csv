@@ -1,0 +1,27 @@
+,value
+model,convnext_tiny_1k_224
+checkpoint,convnext_tiny_1k_224_ema.pth
+input_size,224
+smoke_test,False
+num_images,50000
+amp_fp16,True
+gpu,"['Tesla T4', 'Tesla T4']"
+inference_seconds,254.8
+top1_acc,82.052
+top5_acc,95.856
+paper_top1_acc,82.1
+top1_diff_vs_paper,-0.048
+top1_error,17.948
+top5_error,4.144
+macro_precision,82.373
+macro_recall,82.052
+macro_f1,81.837
+weighted_precision,82.373
+weighted_recall,82.052
+weighted_f1,81.837
+mean_per_class_acc,82.052
+classification_mAP,86.493
+mean_nll,0.7822
+ece_15bins,5.744
+mean_confidence,76.308
+classes_evaluated,1000

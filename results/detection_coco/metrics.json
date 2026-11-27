@@ -1,0 +1,56 @@
+{
+  "model": "cascade_mask_rcnn_convnext_tiny_1k_3x",
+  "description": "Cascade Mask R-CNN 3x, ConvNeXt-T (IN-1K)",
+  "smoke_test": false,
+  "num_images": 5000,
+  "num_detections": 115464,
+  "amp_fp16_backbone": true,
+  "gpus_used": 2,
+  "inference_seconds": 948.5,
+  "images_per_second": 5.272,
+  "test_cfg": "resize 1333x800 keep-ratio, RPN nms_pre 1000 / 1000 proposals / NMS 0.7, score_thr 0.05, NMS 0.5, 100 dets/img, mask_thr 0.5",
+  "bbox": {
+    "AP": 50.41,
+    "AP50": 69.06,
+    "AP75": 54.78,
+    "APs": 33.93,
+    "APm": 54.44,
+    "APl": 65.01,
+    "AR1": 38.24,
+    "AR10": 60.11,
+    "AR100": 62.87,
+    "ARs": 46.21,
+    "ARm": 66.53,
+    "ARl": 77.44
+  },
+  "segm": {
+    "AP": 43.65,
+    "AP50": 66.49,
+    "AP75": 47.28,
+    "APs": 24.23,
+    "APm": 47.07,
+    "APl": 62.04,
+    "AR1": 34.23,
+    "AR10": 52.72,
+    "AR100": 55.0,
+    "ARs": 37.41,
+    "ARm": 58.7,
+    "ARl": 70.48
+  },
+  "paper_table3": {
+    "APbox": 50.4,
+    "APbox50": 69.1,
+    "APbox75": 54.8,
+    "APmask": 43.7,
+    "APmask50": 66.5,
+    "APmask75": 47.3
+  },
+  "diff_vs_paper": {
+    "APbox": 0.01,
+    "APbox50": -0.04,
+    "APbox75": -0.02,
+    "APmask": -0.05,
+    "APmask50": -0.01,
+    "APmask75": -0.02
+  }
+}

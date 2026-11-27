@@ -1,0 +1,15 @@
+# Modern environment for the official ConvNeXt code (original pins: torch 1.8 / timm 0.3.2 / Python 3.8).
+# Tested 2026-11-22: Windows 11, NVIDIA RTX 2050 (4 GB), Python 3.12, conda env "convnext".
+#
+# Step 1 - install PyTorch with GPU support from the PyTorch index (not from this file):
+#   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
+# Step 2 - install the rest:
+#   pip install -r requirements.txt
+
+timm==1.0.31
+pillow==12.3.0      # NOT 13.x: Pillow 13 rejects posterize(bits=0), which timm's RandAugment
+                    # ("rand-m9-mstd0.5-inc1") can request, so training crashes in the data loader.
+tensorboardX==2.6.5
+six==1.17.0
+numpy==2.5.4
+matplotlib==3.11.2

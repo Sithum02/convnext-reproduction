@@ -1,0 +1,7 @@
+metric,reproduced,paper_table3,diff
+APbox,50.41,50.4,0.01
+APbox50,69.06,69.1,-0.04
+APbox75,54.78,54.8,-0.02
+APmask,43.65,43.7,-0.05
+APmask50,66.49,66.5,-0.01
+APmask75,47.28,47.3,-0.02

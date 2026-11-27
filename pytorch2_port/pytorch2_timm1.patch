@@ -1,0 +1,191 @@
+diff --git a/engine.py b/engine.py
+index 6903b2f..e6bd5ac 100644
+--- a/engine.py
++++ b/engine.py
+@@ -49,7 +49,7 @@ def train_one_epoch(model: torch.nn.Module, criterion: torch.nn.Module,
+             samples, targets = mixup_fn(samples, targets)
+ 
+         if use_amp:
+-            with torch.cuda.amp.autocast():
++            with torch.amp.autocast('cuda'):  # [compat] torch.cuda.amp.autocast is deprecated
+                 output = model(samples)
+                 loss = criterion(output, targets)
+         else: # full precision
+@@ -152,7 +152,7 @@ def evaluate(data_loader, model, device, use_amp=False):
+ 
+         # compute output
+         if use_amp:
+-            with torch.cuda.amp.autocast():
++            with torch.amp.autocast('cuda'):  # [compat] torch.cuda.amp.autocast is deprecated
+                 output = model(images)
+                 loss = criterion(output, target)
+         else:
+diff --git a/models/convnext.py b/models/convnext.py
+index 74c1e94..ef6fc69 100644
+--- a/models/convnext.py
++++ b/models/convnext.py
+@@ -9,8 +9,8 @@
+ import torch
+ import torch.nn as nn
+ import torch.nn.functional as F
+-from timm.models.layers import trunc_normal_, DropPath
+-from timm.models.registry import register_model
++from timm.layers import trunc_normal_, DropPath  # [compat] moved from timm.models.layers in timm >= 0.9
++from timm.models import register_model         # [compat] moved from timm.models.registry in timm >= 0.9
+ 
+ class Block(nn.Module):
+     r""" ConvNeXt Block. There are two equivalent implementations:
+@@ -155,8 +155,16 @@ model_urls = {
+     "convnext_xlarge_22k": "https://dl.fbaipublicfiles.com/convnext/convnext_xlarge_22k_224.pth",
+ }
+ 
++def _drop_timm_kwargs(kwargs):
++    """[compat] timm >= 0.6 create_model() passes extra bookkeeping arguments to every
++    model function. This 2022 code does not use them, and ConvNeXt.__init__ would
++    crash on them, so remove them before building the model."""
++    for key in ("pretrained_cfg", "pretrained_cfg_overlay", "cache_dir"):
++        kwargs.pop(key, None)
++
+ @register_model
+ def convnext_tiny(pretrained=False,in_22k=False, **kwargs):
++    _drop_timm_kwargs(kwargs)
+     model = ConvNeXt(depths=[3, 3, 9, 3], dims=[96, 192, 384, 768], **kwargs)
+     if pretrained:
+         url = model_urls['convnext_tiny_22k'] if in_22k else model_urls['convnext_tiny_1k']
+@@ -166,6 +174,7 @@ def convnext_tiny(pretrained=False,in_22k=False, **kwargs):
+ 
+ @register_model
+ def convnext_small(pretrained=False,in_22k=False, **kwargs):
++    _drop_timm_kwargs(kwargs)
+     model = ConvNeXt(depths=[3, 3, 27, 3], dims=[96, 192, 384, 768], **kwargs)
+     if pretrained:
+         url = model_urls['convnext_small_22k'] if in_22k else model_urls['convnext_small_1k']
+@@ -175,6 +184,7 @@ def convnext_small(pretrained=False,in_22k=False, **kwargs):
+ 
+ @register_model
+ def convnext_base(pretrained=False, in_22k=False, **kwargs):
++    _drop_timm_kwargs(kwargs)
+     model = ConvNeXt(depths=[3, 3, 27, 3], dims=[128, 256, 512, 1024], **kwargs)
+     if pretrained:
+         url = model_urls['convnext_base_22k'] if in_22k else model_urls['convnext_base_1k']
+@@ -184,6 +194,7 @@ def convnext_base(pretrained=False, in_22k=False, **kwargs):
+ 
+ @register_model
+ def convnext_large(pretrained=False, in_22k=False, **kwargs):
++    _drop_timm_kwargs(kwargs)
+     model = ConvNeXt(depths=[3, 3, 27, 3], dims=[192, 384, 768, 1536], **kwargs)
+     if pretrained:
+         url = model_urls['convnext_large_22k'] if in_22k else model_urls['convnext_large_1k']
+@@ -193,6 +204,7 @@ def convnext_large(pretrained=False, in_22k=False, **kwargs):
+ 
+ @register_model
+ def convnext_xlarge(pretrained=False, in_22k=False, **kwargs):
++    _drop_timm_kwargs(kwargs)
+     model = ConvNeXt(depths=[3, 3, 27, 3], dims=[256, 512, 1024, 2048], **kwargs)
+     if pretrained:
+         assert in_22k, "only ImageNet-22K pre-trained ConvNeXt-XL is available; please set in_22k=True"
+diff --git a/models/convnext_isotropic.py b/models/convnext_isotropic.py
+index 50217b2..c88cfa7 100644
+--- a/models/convnext_isotropic.py
++++ b/models/convnext_isotropic.py
+@@ -10,9 +10,9 @@ from functools import partial
+ import torch
+ import torch.nn as nn
+ import torch.nn.functional as F
+-from timm.models.layers import trunc_normal_, DropPath
+-from timm.models.registry import register_model
+-from .convnext import Block, LayerNorm
++from timm.layers import trunc_normal_, DropPath  # [compat] moved from timm.models.layers in timm >= 0.9
++from timm.models import register_model         # [compat] moved from timm.models.registry in timm >= 0.9
++from .convnext import Block, LayerNorm, _drop_timm_kwargs
+ 
+ class ConvNeXtIsotropic(nn.Module):
+     r""" ConvNeXt
+@@ -65,6 +65,7 @@ class ConvNeXtIsotropic(nn.Module):
+ 
+ @register_model
+ def convnext_isotropic_small(pretrained=False, **kwargs):
++    _drop_timm_kwargs(kwargs)
+     model = ConvNeXtIsotropic(depth=18, dim=384, **kwargs)
+     if pretrained:                                     
+         url = 'https://dl.fbaipublicfiles.com/convnext/convnext_iso_small_1k_224_ema.pth'
+@@ -74,6 +75,7 @@ def convnext_isotropic_small(pretrained=False, **kwargs):
+ 
+ @register_model
+ def convnext_isotropic_base(pretrained=False, **kwargs):
++    _drop_timm_kwargs(kwargs)
+     model = ConvNeXtIsotropic(depth=18, dim=768, **kwargs)
+     if pretrained:
+         url = 'https://dl.fbaipublicfiles.com/convnext/convnext_iso_base_1k_224_ema.pth'
+@@ -83,6 +85,7 @@ def convnext_isotropic_base(pretrained=False, **kwargs):
+ 
+ @register_model
+ def convnext_isotropic_large(pretrained=False, **kwargs):
++    _drop_timm_kwargs(kwargs)
+     model = ConvNeXtIsotropic(depth=36, dim=1024, **kwargs)
+     if pretrained:
+         url = 'https://dl.fbaipublicfiles.com/convnext/convnext_iso_large_1k_224_ema.pth'
+diff --git a/optim_factory.py b/optim_factory.py
+index ec5c003..7382ba6 100644
+--- a/optim_factory.py
++++ b/optim_factory.py
+@@ -13,10 +13,12 @@ from timm.optim.adafactor import Adafactor
+ from timm.optim.adahessian import Adahessian
+ from timm.optim.adamp import AdamP
+ from timm.optim.lookahead import Lookahead
+-from timm.optim.nadam import Nadam
+-from timm.optim.novograd import NovoGrad
++# [compat] timm >= 1.0 renamed its own Nadam/RAdam to NAdamLegacy/RAdamLegacy
++# and deleted NovoGrad. ConvNeXt itself only uses AdamW, so these are just kept
++# importable under their old names; asking for 'novograd' now gives a clear error.
++from timm.optim.nadam import NAdamLegacy as Nadam
+ from timm.optim.nvnovograd import NvNovoGrad
+-from timm.optim.radam import RAdam
++from timm.optim.radam import RAdamLegacy as RAdam
+ from timm.optim.rmsprop_tf import RMSpropTF
+ from timm.optim.sgdp import SGDP
+ 
+@@ -169,7 +171,8 @@ def create_optimizer(args, model, get_num_layer=None, get_layer_scale=None, filt
+     elif opt_lower == 'rmsproptf':
+         optimizer = RMSpropTF(parameters, alpha=0.9, momentum=args.momentum, **opt_args)
+     elif opt_lower == 'novograd':
+-        optimizer = NovoGrad(parameters, **opt_args)
++        # [compat] NovoGrad no longer exists in timm >= 1.0
++        raise ValueError("'novograd' was removed from timm >= 1.0; use 'nvnovograd' instead")
+     elif opt_lower == 'nvnovograd':
+         optimizer = NvNovoGrad(parameters, **opt_args)
+     elif opt_lower == 'fusedsgd':
+diff --git a/utils.py b/utils.py
+index a34c480..bcac786 100644
+--- a/utils.py
++++ b/utils.py
+@@ -18,7 +18,7 @@ from pathlib import Path
+ 
+ import torch
+ import torch.distributed as dist
+-from torch._six import inf
++from math import inf  # [compat] torch._six was removed in PyTorch 2.0; it only re-exported math.inf
+ 
+ from tensorboardX import SummaryWriter
+ 
+@@ -385,7 +385,7 @@ class NativeScalerWithGradNormCount:
+     state_dict_key = "amp_scaler"
+ 
+     def __init__(self):
+-        self._scaler = torch.cuda.amp.GradScaler()
++        self._scaler = torch.amp.GradScaler('cuda')  # [compat] torch.cuda.amp.GradScaler is deprecated
+ 
+     def __call__(self, loss, optimizer, clip_grad=None, parameters=None, create_graph=False, update_grad=True):
+         self._scaler.scale(loss).backward(create_graph=create_graph)
+@@ -488,7 +488,10 @@ def auto_load_model(args, model, model_without_ddp, optimizer, loss_scaler, mode
+             checkpoint = torch.hub.load_state_dict_from_url(
+                 args.resume, map_location='cpu', check_hash=True)
+         else:
+-            checkpoint = torch.load(args.resume, map_location='cpu')
++            # [compat] PyTorch >= 2.6 defaults to weights_only=True, which refuses the
++            # argparse.Namespace that save_model() stores under 'args'. These are our own
++            # checkpoints, so we trust them; never use weights_only=False on downloaded files.
++            checkpoint = torch.load(args.resume, map_location='cpu', weights_only=False)
+         model_without_ddp.load_state_dict(checkpoint['model'])
+         print("Resume checkpoint %s" % args.resume)
+         if 'optimizer' in checkpoint and 'epoch' in checkpoint:
